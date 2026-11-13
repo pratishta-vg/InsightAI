@@ -1,46 +1,56 @@
 import os
+from datetime import date, timedelta
 import requests
 from dotenv import load_dotenv
 from openai import OpenAI
 
 load_dotenv()
-TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
+LINKUP_API_KEY = os.getenv("LINKUP_API_KEY") or os.getenv("TAVILY_API_KEY")
 
 client = OpenAI()
 
 
 def web_search(q: str) -> str:
-    if not TAVILY_API_KEY:
-        return "Web search is not configured. Please set TAVILY_API_KEY in your environment or .env file."
+    if not LINKUP_API_KEY:
+        return "Web search is not configured. Please set LINKUP_API_KEY in your environment or .env file."
 
     q_lower = q.lower()
 
     try:
         payload = {
-            "api_key": TAVILY_API_KEY,
-            "query": q,
-            "max_results": 8,
-            "search_depth": "advanced",
-            "include_answer": False,
-            "include_raw_content": True,
+            "q": q,
+            "depth": "standard",
+            "outputType": "searchResults",
+            "maxResults": 8,
         }
 
         if any(word in q_lower for word in ["latest", "recent", "current", "today", "this year", "this month"]):
-            payload["time_filter"] = "year"
+            payload["fromDate"] = (date.today() - timedelta(days=365)).isoformat()
 
-        resp = requests.post("https://api.tavily.com/search", json=payload, timeout=20)
+        resp = requests.post(
+            "https://api.linkup.so/v1/search",
+            json=payload,
+            headers={
+                "Authorization": f"Bearer {LINKUP_API_KEY}",
+                "Content-Type": "application/json",
+            },
+            timeout=30,
+        )
         resp.raise_for_status()
         data = resp.json()
     except Exception:
-        return "Web search failed while contacting Tavily."
+        return "Web search failed while contacting Linkup."
 
-    results = data.get("results") or []
+    results = [
+        r for r in (data.get("results") or [])
+        if r.get("type", "text") == "text" and (r.get("name") or r.get("content"))
+    ]
     if not results:
         return "No reliable web search results were found for this query."
 
     snippets = []
     for i, item in enumerate(results[:5], start=1):
-        title = item.get("title", "Untitled")
+        title = item.get("name") or "Untitled"
         url = item.get("url") or ""
         content = item.get("content") or ""
         snippets.append(f"{i}. {title}\nURL: {url}\n{content}")
@@ -48,8 +58,8 @@ def web_search(q: str) -> str:
     context = "\n\n".join(snippets)
 
     system_prompt = (
-        "You are a web research agent using Tavily search.\n\n"
-        "Your job is to use the provided Tavily search results to answer the user's question with the most accurate, "
+        "You are a web research agent using Linkup search.\n\n"
+        "Your job is to use the provided Linkup search results to answer the user's question with the most accurate, "
         "up-to-date, and reliable information available.\n\n"
         "Follow these rules strictly:\n\n"
         "1. Prefer authoritative sources such as official websites, government portals, technical documentation, "
@@ -66,7 +76,7 @@ def web_search(q: str) -> str:
 
     user_prompt = (
         f"User question:\n{q}\n\n"
-        f"Tavily web search results:\n{context}\n\n"
+        f"Linkup web search results:\n{context}\n\n"
         "Now write the answer following the required format."
     )
 

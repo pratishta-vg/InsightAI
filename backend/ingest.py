@@ -28,7 +28,7 @@ def ingest_text(text: str, doc_id: str | None = None):
         vectors.append((str(uuid.uuid4()), vec, metadata))
 
     if vectors:
-        text_index.upsert(vectors)
+        text_index.upsert(vectors=vectors)
 
 def caption_image(img: Image.Image) -> str:
     buf = io.BytesIO()
@@ -66,7 +66,7 @@ def ingest_image(image_bytes: bytes, doc_id: str | None = None):
     metadata = {"type": "image", "caption": caption}
     if doc_id:
         metadata["doc_id"] = doc_id
-    image_index.upsert([
+    image_index.upsert(vectors=[
         (str(uuid.uuid4()), vec, metadata)
     ])
 

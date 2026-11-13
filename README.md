@@ -39,7 +39,7 @@ The goal is to provide a lightweight but powerful demo of a multimodal RAG syste
 - Lets you chat about the video as if it were a document.
 
 - **Web search tool** 🌐  
-- Uses Tavily API to search the web and summarize results when local context is not enough.
+- Uses Linkup API to search the web and summarize results when local context is not enough.
 
 - **UI generation tool** 🎨  
 - Given a textual spec, asks an LLM to generate a small React/TSX component.
@@ -80,7 +80,7 @@ The goal is to provide a lightweight but powerful demo of a multimodal RAG syste
   - Image index (dimension **3072**)
 - API keys:
   - OpenAI
-  - Tavily
+  - Linkup
   - Pinecone
 
 ---
@@ -98,13 +98,20 @@ cd InsightAI
 
 From the project root:
 
+**macOS / Linux:**
+
 ```bash
 cd backend
-python -m venv venv
-# PowerShell
+python3.11 -m venv venv   # requires Python 3.11+ (use `python3` if it's already 3.11+)
+source venv/bin/activate
+```
+
+**Windows (PowerShell):**
+
+```powershell
+cd backend
+py -3.11 -m venv venv
 .\venv\Scripts\Activate.ps1
-# or Command Prompt
-venv\Scripts\activate.bat
 ```
 
 Install dependencies:
@@ -117,7 +124,7 @@ Create a `.env` file in `backend/`:
 
 ```env
 OPENAI_API_KEY=your_openai_key
-TAVILY_API_KEY=your_tavily_key
+LINKUP_API_KEY=your_linkup_key
 
 PINECONE_API_KEY=your_pinecone_key
 PINECONE_TEXT_INDEX=your_text_index_name       # dimension 3072
@@ -128,7 +135,7 @@ APP_ENV=development
 
 
 
-Run the backend locally:
+Run the backend locally (with the virtual environment activated):
 
 ```bash
 uvicorn app:app --reload --host 0.0.0.0 --port 8000
