@@ -2,12 +2,10 @@ import os
 from datetime import date, timedelta
 import requests
 from dotenv import load_dotenv
-from openai import OpenAI
+from llm import client
 
 load_dotenv()
 LINKUP_API_KEY = os.getenv("LINKUP_API_KEY") or os.getenv("TAVILY_API_KEY")
-
-client = OpenAI()
 
 
 def web_search(q: str) -> str:
@@ -82,7 +80,7 @@ def web_search(q: str) -> str:
 
     try:
         resp = client.chat.completions.create(
-            model="gpt-4.1",
+            model="gemini-3.5-flash-lite",
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -112,7 +110,7 @@ Constraints:
 """
     try:
         resp = client.chat.completions.create(
-            model="gpt-4.1",
+            model="gemini-3.5-flash-lite",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.3,
         )

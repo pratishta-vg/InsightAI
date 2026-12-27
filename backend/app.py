@@ -3,9 +3,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from ingest import ingest_text, ingest_image, ingest_pdf_images, embed_text
 from rag import retrieve_text, retrieve_images, rag_answer
 from tools import TOOLS
-from openai import OpenAI
 from urllib.parse import urlparse, parse_qs
 from pinecone_client import text_index, image_index
+from llm import client
 import json
 import io
 import uuid
@@ -20,8 +20,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-client = OpenAI()
 
 
 
@@ -84,7 +82,7 @@ async def youtube_ingest(payload: dict):
     summary_prompt = f"Summarize the following YouTube video transcript in 5 concise bullet points:\n\n{snippet}"
     try:
         summary_resp = client.chat.completions.create(
-            model="gpt-4.1",
+            model="gemini-3.5-flash-lite",
             messages=[{"role": "user", "content": summary_prompt}],
             temperature=0.3,
         )
@@ -171,7 +169,7 @@ If a tool is needed respond ONLY in JSON:
 Else respond: none
 """
     resp = client.chat.completions.create(
-        model="gpt-4.1",
+        model="gemini-3.5-flash-lite",
         messages=[{"role":"user","content":tool_prompt}]
     )
     decision = (resp.choices[0].message.content or "").strip()
