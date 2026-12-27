@@ -1,15 +1,13 @@
 import uuid, io, base64
-from openai import OpenAI
 from pinecone_client import text_index, image_index
+from llm import client
 from PIL import Image
-
-client = OpenAI()
 
 MAX_CHARS_PER_CHUNK = 2000
 
 def embed_text(text: str):
     res = client.embeddings.create(
-        model="text-embedding-3-large",
+        model="gemini-embedding-001",
         input=text
     )
     return res.data[0].embedding   # 3072-dim
@@ -37,7 +35,7 @@ def caption_image(img: Image.Image) -> str:
     b64 = base64.b64encode(buf.read()).decode("utf-8")
 
     res = client.chat.completions.create(
-        model="gpt-4.1-mini",
+        model="gemini-3.5-flash-lite",
         messages=[
             {
                 "role": "user",

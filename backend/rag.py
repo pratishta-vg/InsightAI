@@ -1,7 +1,5 @@
 from pinecone_client import text_index, image_index
-from openai import OpenAI
-
-client = OpenAI()
+from llm import client
 
 def retrieve_text(query_vec, k=5, doc_id: str | None = None):
     kwargs = {"vector": query_vec, "top_k": k, "include_metadata": True}
@@ -51,7 +49,7 @@ Question:
 {query}
 """
     res = client.chat.completions.create(
-        model="gpt-4.1",
+        model="gemini-3.5-flash-lite",
         messages=[{"role":"user","content":prompt}]
     )
     return res.choices[0].message.content
